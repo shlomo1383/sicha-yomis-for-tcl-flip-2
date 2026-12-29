@@ -23,7 +23,28 @@ public class MainActivity extends Activity {
                 return host == null || !(host.equals("thedailysicha.com") || host.endsWith(".thedailysicha.com"));
             }
         });
-        setContentView(web);
+        final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        final View splash = new View(this);
+        splash.setBackgroundResource(R.drawable.splash);
+        root.addView(web);
+        root.addView(splash);
+        setContentView(root);
+        splash.postDelayed(() -> root.removeView(splash), 10000);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) {
+                splash.postDelayed(() -> root.removeView(splash), 300);
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (!r.isForMainFrame()) return false;
+                String host = r.getUrl().getHost();
+                return host == null || !(host.equals("thedailysicha.com") || host.endsWith(".thedailysicha.com"));
+            }
+        });
+        getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(() -> {
+            View bar = findViewById(getResources().getIdentifier("decor_menu_bar", "id", "android"));
+            if (bar != null) bar.setVisibility(View.GONE);
+            return true;
+        });
         web.loadUrl("https://thedailysicha.com/");
         web.requestFocus();
     }
