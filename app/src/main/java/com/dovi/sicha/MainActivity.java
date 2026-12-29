@@ -56,8 +56,8 @@ public class MainActivity extends Activity {
 
     private void waitForText() {
         web.evaluateJavascript("document.body ? document.body.innerText.length : 0", n -> {
-            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 200 || ++tries > 75) {
-                splash.animate().alpha(0f).setStartDelay(500).setDuration(400)
+            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 100 || ++tries > 30) {
+                splash.animate().alpha(0f).setStartDelay(300).setDuration(400)
                     .withEndAction(() -> root.removeView(splash));
                 addPlayButton();
             } else web.postDelayed(this::waitForText, 200);
@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
 
     private void addPlayButton() {
         try (java.io.InputStream in = getAssets().open("play.js")) {
-            web.evaluateJavascript(new String(in.readAllBytes(), "UTF-8"), null);
+            web.evaluateJavascript(new java.util.Scanner(in, "UTF-8").useDelimiter("\\A").next(), null);
         } catch (java.io.IOException ignored) { }
     }
 
