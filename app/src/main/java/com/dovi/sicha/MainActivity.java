@@ -77,7 +77,9 @@ public class MainActivity extends Activity {
 
     @Override public boolean onCreatePanelMenu(int id, Menu menu) { return false; }
 
+    @Override protected void onDestroy() { root.removeView(web); web.destroy(); super.onDestroy(); }
+
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web.canGoBack()) web.goBack(); else if (getSystemService(android.media.AudioManager.class).isMusicActive()) moveTaskToBack(true); else super.onBackPressed();
     }
 }

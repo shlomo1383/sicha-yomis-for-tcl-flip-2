@@ -21,3 +21,24 @@
     card.style.setProperty('left', (8 - base.left) + 'px', 'important');
   }, 100);
 })();
+(function () {
+  if (window.flipSave) return;
+  window.flipSave = true;
+  var play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    var a = this;
+    if (!a.flipHooked) {
+      a.flipHooked = true;
+      var key = function () { return 'flip:' + location.pathname + ':' + Math.round(a.duration); };
+      var restore = function () {
+        var t = +localStorage.getItem(key());
+        if (t > 2 && a.currentTime < 2) a.currentTime = t;
+        a.flipReady = true;
+      };
+      if (a.readyState >= 1) restore(); else a.addEventListener('loadedmetadata', restore, { once: true });
+      a.addEventListener('timeupdate', function () { if (a.flipReady && a.currentTime > 2) localStorage.setItem(key(), a.currentTime); });
+      a.addEventListener('ended', function () { localStorage.removeItem(key()); });
+    }
+    return play.apply(a, arguments);
+  };
+})();
