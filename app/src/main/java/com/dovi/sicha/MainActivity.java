@@ -4,9 +4,13 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.*;
 import android.webkit.*;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private FrameLayout root;
+    private View splash;
+    private int tries;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -14,6 +18,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(90);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -23,30 +28,46 @@ public class MainActivity extends Activity {
                 return host == null || !(host.equals("thedailysicha.com") || host.endsWith(".thedailysicha.com"));
             }
         });
-        final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
-        final View splash = new View(this);
+        root = new FrameLayout(this);
+        splash = new View(this);
         splash.setBackgroundResource(R.drawable.splash);
         root.addView(web);
         root.addView(splash);
-        setContentView(root); getWindow().setDecorFitsSystemWindows(false); getWindow().setNavigationBarColor(0); getWindow().setNavigationBarContrastEnforced(false); root.setOnApplyWindowInsetsListener((v, i) -> { ((android.widget.FrameLayout.LayoutParams) web.getLayoutParams()).topMargin = i.getInsets(WindowInsets.Type.statusBars()).top; web.requestLayout(); return i; }); getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(() -> { View nav = findViewById(android.R.id.navigationBarBackground); if (nav != null) nav.setAlpha(0f); return true; });
-        splash.postDelayed(() -> root.removeView(splash), 10000);
-        web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageCommitVisible(WebView v, String url) {
-                splash.postDelayed(() -> root.removeView(splash), 300);
-            }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                if (!r.isForMainFrame()) return false;
-                String host = r.getUrl().getHost();
-                return host == null || !(host.equals("thedailysicha.com") || host.endsWith(".thedailysicha.com"));
-            }
+        setContentView(root);
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setNavigationBarColor(0);
+        getWindow().setNavigationBarContrastEnforced(false);
+        root.setOnApplyWindowInsetsListener((v, i) -> {
+            ((FrameLayout.LayoutParams) web.getLayoutParams()).topMargin = i.getInsets(WindowInsets.Type.statusBars()).top;
+            web.requestLayout();
+            return i;
         });
         getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(() -> {
             View bar = findViewById(getResources().getIdentifier("decor_menu_bar", "id", "android"));
             if (bar != null) bar.setVisibility(View.GONE);
+            View nav = findViewById(android.R.id.navigationBarBackground);
+            if (nav != null) nav.setAlpha(0f);
             return true;
         });
         web.loadUrl("https://thedailysicha.com/");
         web.requestFocus();
+        waitForText();
+    }
+
+    private void waitForText() {
+        web.evaluateJavascript("document.body ? document.body.innerText.length : 0", n -> {
+            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 200 || ++tries > 75) {
+                splash.animate().alpha(0f).setStartDelay(500).setDuration(400)
+                    .withEndAction(() -> root.removeView(splash));
+                addPlayButton();
+            } else web.postDelayed(this::waitForText, 200);
+        });
+    }
+
+    private void addPlayButton() {
+        try (java.io.InputStream in = getAssets().open("play.js")) {
+            web.evaluateJavascript(new String(in.readAllBytes(), "UTF-8"), null);
+        } catch (java.io.IOException ignored) { }
     }
 
     @Override public void onWindowFocusChanged(boolean has) {
@@ -56,12 +77,6 @@ public class MainActivity extends Activity {
     }
 
     @Override public boolean onCreatePanelMenu(int id, Menu menu) { return false; }
-
-    @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        if (e.getKeyCode() != KeyEvent.KEYCODE_2) return super.dispatchKeyEvent(e);
-        if (e.getAction() == KeyEvent.ACTION_DOWN) web.pageUp(false);
-        return true;
-    }
 
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
