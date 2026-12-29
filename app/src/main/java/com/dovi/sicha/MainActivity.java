@@ -1,0 +1,48 @@
+package com.dovi.sicha;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.view.*;
+import android.webkit.*;
+
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setTextZoom(90);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                if (!r.isForMainFrame()) return false;
+                String host = r.getUrl().getHost();
+                return host == null || !(host.equals("thedailysicha.com") || host.endsWith(".thedailysicha.com"));
+            }
+        });
+        setContentView(web);
+        web.loadUrl("https://thedailysicha.com/");
+        web.requestFocus();
+    }
+
+    @Override public boolean onCreatePanelMenu(int id, Menu menu) { return false; }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (k != KeyEvent.KEYCODE_2 && k != KeyEvent.KEYCODE_8 && k != KeyEvent.KEYCODE_5)
+            return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (k == KeyEvent.KEYCODE_2) web.pageUp(false);
+            else if (k == KeyEvent.KEYCODE_8) web.pageDown(false);
+            else web.reload();
+        }
+        return true;
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+}
