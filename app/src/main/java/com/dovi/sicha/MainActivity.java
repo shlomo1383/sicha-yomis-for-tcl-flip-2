@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         splash.postDelayed(() -> root.removeView(splash), 10000);
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String url) {
+            @Override public void onPageCommitVisible(WebView v, String url) {
                 splash.postDelayed(() -> root.removeView(splash), 300);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -64,6 +64,6 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
     }
 }
