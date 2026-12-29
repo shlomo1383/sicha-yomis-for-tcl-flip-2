@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
         splash.setBackgroundResource(R.drawable.splash);
         root.addView(web);
         root.addView(splash);
-        setContentView(root);
+        setContentView(root); getWindow().setDecorFitsSystemWindows(false); getWindow().setNavigationBarColor(0); getWindow().setNavigationBarContrastEnforced(false); root.setOnApplyWindowInsetsListener((v, i) -> { v.setPadding(0, i.getInsets(WindowInsets.Type.statusBars()).top, 0, 0); return i; }); getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(() -> { View nav = findViewById(android.R.id.navigationBarBackground); if (nav != null) nav.setAlpha(0f); return true; });
         splash.postDelayed(() -> root.removeView(splash), 10000);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageCommitVisible(WebView v, String url) {
@@ -70,6 +70,6 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else finishAndRemoveTask();
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 }
