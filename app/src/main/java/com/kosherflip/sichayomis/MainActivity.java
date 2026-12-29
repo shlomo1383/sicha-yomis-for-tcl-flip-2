@@ -1,4 +1,4 @@
-package com.dovi.sicha;
+package com.kosherflip.sichayomis;
 
 import android.app.Activity;
 import android.os.Bundle;
