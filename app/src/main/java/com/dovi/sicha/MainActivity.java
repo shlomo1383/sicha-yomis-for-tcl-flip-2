@@ -56,11 +56,11 @@ public class MainActivity extends Activity {
 
     private void waitForText() {
         web.evaluateJavascript("document.body ? document.body.innerText.length : 0", n -> {
-            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 100 || ++tries > 30) {
-                splash.animate().alpha(0f).setStartDelay(300).setDuration(400)
+            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 100 || ++tries > 50) {
+                splash.animate().alpha(0f).setStartDelay(0).setDuration(150)
                     .withEndAction(() -> root.removeView(splash));
                 addPlayButton();
-            } else web.postDelayed(this::waitForText, 200);
+            } else web.postDelayed(this::waitForText, 80);
         });
     }
 
