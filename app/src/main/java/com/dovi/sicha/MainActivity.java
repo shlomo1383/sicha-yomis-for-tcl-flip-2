@@ -49,6 +49,12 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars != null) bars.hide(WindowInsets.Type.navigationBars());
+    }
+
     @Override public boolean onCreatePanelMenu(int id, Menu menu) { return false; }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -64,6 +70,6 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+        if (web.canGoBack()) web.goBack(); else finishAndRemoveTask();
     }
 }
