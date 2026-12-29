@@ -55,10 +55,9 @@ public class MainActivity extends Activity {
     }
 
     private void waitForText() {
-        web.evaluateJavascript("document.body ? document.body.innerText.length : 0", n -> {
-            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 100 || ++tries > 50) {
-                splash.animate().alpha(0f).setStartDelay(0).setDuration(150)
-                    .withEndAction(() -> root.removeView(splash));
+        web.evaluateJavascript("document.body && document.body.innerText.indexOf('\u05ea\u05d5\u05db\u05df') >= 0 ? 999 : 0", n -> {
+            if (Integer.parseInt(n.replaceAll("[^0-9]", "0")) > 100 || ++tries > 100) {
+                web.postVisualStateCallback(1, new WebView.VisualStateCallback() { @Override public void onComplete(long id) { splash.animate().alpha(0f).setDuration(150).withEndAction(() -> root.removeView(splash)); } });
                 addPlayButton();
             } else web.postDelayed(this::waitForText, 80);
         });
