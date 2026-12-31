@@ -46,9 +46,15 @@
 (function () {
   if (window.flipFollow) return;
   window.flipFollow = true;
-  var audio, touched = 0, before = new Set();
+  var audio, touched = 0, before = new Set(), current;
   var play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () { audio = this; return play.apply(this, arguments); };
+  function following() { return audio && !audio.paused && Date.now() - touched > 5000; }
+  var center = Element.prototype.scrollIntoView;
+  [[window, 'scroll'], [window, 'scrollTo'], [window, 'scrollBy'], [Element.prototype, 'scroll'], [Element.prototype, 'scrollTo'], [Element.prototype, 'scrollBy'], [Element.prototype, 'scrollIntoView']].forEach(function (p) {
+    var old = p[0][p[1]];
+    p[0][p[1]] = function () { if (!following()) return old.apply(this, arguments); };
+  });
   ['touchstart', 'touchmove', 'wheel', 'keydown'].forEach(function (n) {
     addEventListener(n, function () { touched = Date.now(); }, { capture: true, passive: true });
   });
@@ -64,8 +70,9 @@
     });
     var fresh = now.filter(function (e) { return !before.has(e); });
     before = new Set(now);
-    if (!fresh.length || Date.now() - touched < 5000) return;
-    var el = fresh[fresh.length - 1], r = el.getBoundingClientRect();
-    if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) > 30) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (fresh.length) current = fresh[fresh.length - 1];
+    if (!following() || !current || !current.isConnected || !yellow(current)) return;
+    var r = current.getBoundingClientRect();
+    if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) > 40) center.call(current, { block: 'center', behavior: 'smooth' });
   }, 300);
 })();
