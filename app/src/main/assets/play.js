@@ -76,3 +76,20 @@
     if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) > 40) center.call(current, { block: 'center', behavior: 'smooth' });
   }, 300);
 })();
+(function () {
+  if (window.flipNoHover) return;
+  window.flipNoHover = true;
+  ['mouseover', 'mouseenter', 'pointerover', 'pointerenter'].forEach(function (n) {
+    addEventListener(n, function (e) { e.stopImmediatePropagation(); }, true);
+  });
+  function strip(rules, hover) {
+    Array.from(rules).forEach(function (r) {
+      var h = hover || (r.selectorText || '').indexOf(':hover') >= 0;
+      if (h && r.style) { r.style.removeProperty('background'); r.style.removeProperty('background-color'); }
+      if (r.cssRules) strip(r.cssRules, h);
+    });
+  }
+  setInterval(function () {
+    Array.from(document.styleSheets).forEach(function (s) { try { strip(s.cssRules, false); } catch (e) {} });
+  }, 1000);
+})();
