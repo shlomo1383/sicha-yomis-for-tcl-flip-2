@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("https://thedailysicha.com/");
         web.requestFocus();
+        web.post(new Runnable() { public void run() { web.setKeepScreenOn(getSystemService(android.media.AudioManager.class).isMusicActive()); web.postDelayed(this, 2000); } });
         waitForText();
     }
 

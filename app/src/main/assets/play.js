@@ -42,3 +42,30 @@
     return play.apply(a, arguments);
   };
 })();
+
+(function () {
+  if (window.flipFollow) return;
+  window.flipFollow = true;
+  var audio, touched = 0, before = new Set();
+  var play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { audio = this; return play.apply(this, arguments); };
+  ['touchstart', 'touchmove', 'wheel', 'keydown'].forEach(function (n) {
+    addEventListener(n, function () { touched = Date.now(); }, { capture: true, passive: true });
+  });
+  function yellow(e) {
+    var c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+    if (!c || (c.length > 3 && +c[3] === 0)) return false;
+    return +c[0] > 200 && +c[1] > 170 && c[0] - c[2] > 25;
+  }
+  setInterval(function () {
+    if (!audio || audio.paused) { before = new Set(); return; }
+    var now = Array.from(document.querySelectorAll('body *')).filter(function (e) {
+      return /[\u0590-\u05ff]/.test(e.textContent) && e.textContent.length < 600 && yellow(e);
+    });
+    var fresh = now.filter(function (e) { return !before.has(e); });
+    before = new Set(now);
+    if (!fresh.length || Date.now() - touched < 5000) return;
+    var el = fresh[fresh.length - 1], r = el.getBoundingClientRect();
+    if (Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) > 30) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 300);
+})();
